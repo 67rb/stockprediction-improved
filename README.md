@@ -1,6 +1,26 @@
 # Ledger Market Dashboard
 
-Ledger is a privately hosted market dashboard with live Yahoo Finance quotes, interactive charts, watchlists, news, market discovery, historical-data downloads, portfolio analysis, paper trading, and a configurable Monte Carlo forecast.
+Explore stock prices, build watchlists, and compare possible outcomes for a stock under different growth and volatility assumptions. Ledger combines Yahoo Finance quotes, interactive charts, news, historical downloads, portfolio analysis, paper trading, and a Monte Carlo simulator.
+
+## Run locally
+
+Use Node.js 22.13 or newer with npm and a POSIX shell (macOS, Linux, or WSL).
+
+```sh
+git clone https://github.com/67rb/stockprediction-improved.git
+cd stockprediction-improved
+npm ci
+npm run db:setup
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000) or the address printed by the dev server. **My Watchlist** starts with AAPL, MSFT, NVDA, AMZN, and TSLA. Select a symbol to explore its chart. Live quotes and news require internet access.
+
+Watchlists use a local Cloudflare D1 database under `.wrangler/state`. You can run `npm run db:setup` again after pulling new migrations. It applies pending migrations locally and preserves existing lists. If watchlists fail to load, run setup from the repository root, restart the server, and check [the watchlist endpoint](http://localhost:3000/api/watchlists) for a JSON response.
+
+## Try a forecast
+
+Select AAPL in the Monte Carlo simulator and run the default model. Increase the bear-case probability, reduce the base-case probability by the same amount, and run it again. Compare the median and the lower edge of the forecast band to see how the change affects the range of outcomes.
 
 ## Monte Carlo model for global stocks
 
