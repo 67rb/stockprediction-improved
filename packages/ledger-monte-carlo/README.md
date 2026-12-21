@@ -170,4 +170,4 @@ The root export described by `index.d.ts` includes `runSimulation`, `CSV_COLUMNS
 - `createSeededRandom`
 - `selectScenarioIndex`
 
-The type exports are `ModelMode`, `HistoricalSamplingRegime`, `MonteCarloScenario`, `MonteCarloInput`, `ScenarioMonteCarloInput`, `HistoricalMonteCarloInput`, `MonteCarloResult`, `TerminalPriceBin`, `ProgressCallback`, and `RandomSource`.
+The type exports are `ModelMode`, `HistoricalSamplingRegime`, `ConfidenceLevel`, `MonteCarloScenario`, `MonteCarloInput`, `ScenarioMonteCarloInput`, `HistoricalMonteCarloInput`, `MonteCarloResult`, `TerminalPriceBin`, `ProgressCallback`, and `RandomSource`.
