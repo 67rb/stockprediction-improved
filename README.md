@@ -1,6 +1,29 @@
 # Ledger Market Dashboard
 
-Explore stock prices, build watchlists, and compare possible outcomes for a stock under different growth and volatility assumptions. Ledger combines Yahoo Finance quotes, interactive charts, news, historical downloads, portfolio analysis, paper trading, and a Monte Carlo simulator.
+Track a watchlist, inspect price moves, and test how changing your assumptions affects a stock’s simulated returns. Ledger pairs a TypeScript dashboard with a Monte Carlo engine you can run offline.
+
+[Try the offline example](#offline-example) · [Run the dashboard](#run-locally) · [Model assumptions](#monte-carlo-model-for-global-stocks) · [MIT license](LICENSE)
+
+![Ledger dashboard showing a five-stock watchlist, an intraday Apple chart, and the largest moves in the list](examples/dashboard.png)
+
+*Dashboard preview with simulated quotes. The running app requests market data from Yahoo Finance.*
+
+## Offline example
+
+**What happens if you give the bear case more weight?** From the repository root, run this with Node.js 22.13 or newer. It uses the bundled AAPL profile and works before installing dependencies.
+
+```sh
+node examples/forecast.mjs
+```
+
+The [example](examples/forecast.mjs) starts at a hypothetical $100 and simulates 5,000 paths over 252 trading days for each mix. Both runs use the same random seed. Moving 20 percentage points from the base case to the bear case raises the share of paths finishing below the starting price by 3.9 percentage points.
+
+| Bear / base / bull | 5th percentile | Median | 95th percentile | Below $100 |
+| --- | ---: | ---: | ---: | ---: |
+| 25% / 50% / 25% | $71.67 | $105.56 | $151.44 | 40.7% |
+| 45% / 30% / 25% | $68.17 | $103.45 | $150.82 | 44.6% |
+
+These figures describe simulated outcomes under the chosen assumptions. The dashboard uses a market quote as its starting price, so its results will differ.
 
 ## Run locally
 
