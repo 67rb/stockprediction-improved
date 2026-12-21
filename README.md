@@ -8,6 +8,24 @@ Track a watchlist, inspect price moves, and test how changing your assumptions a
 
 *Dashboard preview with simulated quotes. The running app requests market data from Yahoo Finance.*
 
+## Reuse the simulation engine
+
+Ledger includes a standalone JavaScript package for reproducible Monte Carlo simulations. It has no runtime dependencies, ships TypeScript declarations, and is designed to work in Node.js and modern browsers. The package is in [`packages/ledger-monte-carlo`](packages/ledger-monte-carlo/README.md). It is not published to npm yet.
+
+You can import it directly from a checkout:
+
+```js
+import { runSimulation } from "./packages/ledger-monte-carlo/index.js";
+```
+
+The package example runs with Node.js 18 or newer:
+
+```sh
+node packages/ledger-monte-carlo/examples/basic.mjs
+```
+
+If you find a problem or want to extend the engine, the [contributor guide](CONTRIBUTING.md) and GitHub issue forms are ready for focused reports and pull requests.
+
 ## Offline example
 
 **What happens if you give the bear case more weight?** From the repository root, run this with Node.js 22.13 or newer. It uses the bundled AAPL profile and works before installing dependencies.
@@ -67,7 +85,7 @@ Every other stock receives an adaptive profile:
 
 The price process uses volatility-adjusted GBM log drift, Student-t innovations with six degrees of freedom, persistent normal/high-volatility regimes, and asymmetric jump risk. After the short term, a smooth EPS-and-P/E fundamental anchor increasingly influences price. P/E mean reverts continuously rather than changing immediately. Annual EPS growth draws are limited to -20% through +30%; there is no stock-price cap.
 
-The UI defaults to 20,000 deterministic paths and offers a 50,000-path high-accuracy mode. The chart's outer band is always the 5th–95th percentile calculated from all paths. The CSV schema remains:
+The UI defaults to 20,000 deterministic paths and offers a 50,000-path high-accuracy mode. Its outer band uses the selected 80%, 90%, or 95% level, defaulting to the 5th–95th percentile range calculated from all paths. The CSV schema remains:
 
 `trading_day,date,p25,median,p75,outer_low,outer_high`
 

@@ -1,0 +1,36 @@
+name: Monte Carlo package
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install project dependencies
+        run: npm ci
+
+      - name: Check the browser engine mirror
+        run: cmp public/monte-carlo-engine.js packages/ledger-monte-carlo/index.js
+
+      - name: Check the package entry point
+        run: npm run check --prefix packages/ledger-monte-carlo
+
+      - name: Run project test suite
+        run: npm test
+
+      - name: Smoke-check Monte Carlo package example
+        run: node packages/ledger-monte-carlo/examples/basic.mjs

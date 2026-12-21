@@ -1,0 +1,49 @@
+{
+  "name": "ledger-monte-carlo",
+  "version": "0.1.0",
+  "description": "A dependency-free Monte Carlo engine for reproducible, scenario-based simulations.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/67rb/stockprediction-improved.git",
+    "directory": "packages/ledger-monte-carlo"
+  },
+  "homepage": "https://github.com/67rb/stockprediction-improved/tree/main/packages/ledger-monte-carlo#readme",
+  "bugs": "https://github.com/67rb/stockprediction-improved/issues",
+  "type": "module",
+  "main": "./index.js",
+  "module": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "README.md",
+    "LICENSE",
+    "examples/basic.mjs"
+  ],
+  "keywords": [
+    "monte-carlo",
+    "simulation",
+    "scenario-analysis",
+    "finance",
+    "risk-analysis",
+    "investment",
+    "deterministic",
+    "seeded-random"
+  ],
+  "scripts": {
+    "check": "node --check index.js",
+    "example": "node examples/basic.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false
+}

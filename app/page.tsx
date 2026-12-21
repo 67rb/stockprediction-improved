@@ -803,7 +803,7 @@ function MonteCarloPanel({
     }
 
     const requestId = simulationKey;
-    const worker = new Worker("/monte-carlo-worker.js");
+    const worker = new Worker(new URL("./monte-carlo-worker.ts", import.meta.url), { type: "module" });
     setSimulationState({ key: requestId, result: null, progress: 0.02, error: false });
     worker.onmessage = (event: MessageEvent<{
       type: "progress" | "result" | "error";
@@ -1467,7 +1467,7 @@ function MonteCarloPanel({
         </p>
       )}
       <p className="monte-note">
-        Stationary block bootstrap preserves observed fat tails and volatility clustering without repeating fixed five-day boundaries. Adaptive mode favors historical blocks from the current 21-day volatility regime; Full history samples uniformly; Recent regime emphasizes the latest year. Known stock splits are corrected before returns are calculated. The ± value is a 95% sampling margin for the target probability. Exchange dates skip weekends, while crypto uses calendar days. Simulations are not forecasts or investment advice.
+        Stationary block bootstrap preserves observed fat tails and volatility clustering without repeating fixed five-day boundaries. Adaptive mode favors historical blocks from the current 21-day volatility regime; Full history samples uniformly; Recent regime emphasizes the latest year. Known stock splits are corrected before returns are calculated. The ± value is a normal-approximation sampling margin at the selected confidence level. Exchange dates skip weekends, while crypto uses calendar days. Simulations are not forecasts or investment advice.
       </p>
     </section>
   );

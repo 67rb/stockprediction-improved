@@ -423,7 +423,7 @@ export default function ForwardMonteCarloPanel({
     let worker: Worker | null = null;
     const timer = window.setTimeout(() => {
       const requestId = simulationKey;
-      const activeWorker = new Worker("/monte-carlo-worker.js", { type: "module" });
+      const activeWorker = new Worker(new URL("./monte-carlo-worker.ts", import.meta.url), { type: "module" });
       worker = activeWorker;
       setSimulationState({ key: requestId, result: null, progress: 0.02, error: "" });
       activeWorker.onmessage = (event: MessageEvent<{

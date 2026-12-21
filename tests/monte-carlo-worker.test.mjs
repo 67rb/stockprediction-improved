@@ -12,7 +12,7 @@ import {
   percentileSorted,
   runSimulation,
   selectScenarioIndex,
-} from "../public/monte-carlo-engine.js";
+} from "../packages/ledger-monte-carlo/index.js";
 import { buildStockScenarioDefaults } from "../lib/monte-defaults.js";
 
 const historicalPack = JSON.parse(

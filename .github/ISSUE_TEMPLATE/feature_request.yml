@@ -1,0 +1,62 @@
+name: Feature request
+description: Suggest a focused improvement to the Ledger dashboard or Monte Carlo package.
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Describe the problem the change would solve and who would benefit.
+        Focused requests with a concrete example are easiest to evaluate.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Which part of Ledger is this request for?
+      description: Choose the closest match. Select Other or not sure if needed.
+      options:
+        - Ledger dashboard / web app
+        - Monte Carlo package
+        - Other or not sure
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Explain the user need or limitation you encountered.
+      placeholder: When I use this part of Ledger to…, I need a way to… because…
+    validations:
+      required: true
+  - type: textarea
+    id: proposed-change
+    attributes:
+      label: Proposed change
+      description: Describe the smallest change that would address this need.
+      placeholder: Explain how you expect Ledger to behave.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example usage or output
+      description: A short code example or sample result helps clarify the request.
+      render: javascript
+      placeholder: |
+        // Show how you would like to use this feature.
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Mention any existing workaround or other approach you considered.
+      placeholder: Optional context about current workarounds.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked for an existing request for this feature.
+          required: true

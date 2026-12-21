@@ -1,6 +1,6 @@
 import pack from "../data/monte-carlo-historical-pack.json" with { type: "json" };
 import { buildStockScenarioDefaults } from "../lib/monte-defaults.js";
-import { runSimulation } from "../public/monte-carlo-engine.js";
+import { runSimulation } from "../packages/ledger-monte-carlo/index.js";
 
 const apple = pack.profiles.APPLE;
 const defaults = buildStockScenarioDefaults({ symbol: "AAPL" });

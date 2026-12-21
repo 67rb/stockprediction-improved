@@ -152,10 +152,10 @@ function safeExp(logValue) {
   return Math.max(MIN_PRICE, value);
 }
 
-function buildTerminalBins(terminalPrices, startingPrice) {
+function buildTerminalBins(terminalPrices, startingPrice, lowerPercentile, upperPercentile) {
   const binCount = 24;
-  const low = percentileSorted(terminalPrices, 0.01);
-  const high = percentileSorted(terminalPrices, 0.99);
+  const low = percentileSorted(terminalPrices, lowerPercentile);
+  const high = percentileSorted(terminalPrices, upperPercentile);
   const width = Math.max((high - low) / binCount, startingPrice * 0.000001);
   const bins = Array.from({ length: binCount }, (_, index) => ({
     low: low + index * width,
@@ -202,19 +202,26 @@ function summarize({
   expectedBlockLength,
 }) {
   const { simulations, horizon, startingPrice, targetPrice, periodsPerYear } = input;
-  const p05 = [];
+  const outerLow = [];
   const p25 = [];
   const p50 = [];
   const p75 = [];
-  const p95 = [];
+  const outerHigh = [];
+  const lowerPercentile = (1 - input.confidenceLevel / 100) / 2;
+  const upperPercentile = 1 - lowerPercentile;
+  const probabilityZScore = {
+    80: 1.2815515655446004,
+    90: 1.6448536269514722,
+    95: 1.959963984540054,
+  }[input.confidenceLevel];
   for (let day = 0; day <= horizon; day += 1) {
     const values = dailyPrices.subarray(day * simulations, (day + 1) * simulations);
     values.sort();
-    p05.push(percentileSorted(values, 0.05));
+    outerLow.push(percentileSorted(values, lowerPercentile));
     p25.push(percentileSorted(values, 0.25));
     p50.push(percentileSorted(values, 0.5));
     p75.push(percentileSorted(values, 0.75));
-    p95.push(percentileSorted(values, 0.95));
+    outerHigh.push(percentileSorted(values, upperPercentile));
   }
   terminalPrices.sort();
   maxDrawdowns.sort();
@@ -238,26 +245,26 @@ function summarize({
     p25,
     median: p50,
     p75,
-    outerLow: p05,
-    outerHigh: p95,
+    outerLow,
+    outerHigh,
     samplePaths,
-    terminalBins: buildTerminalBins(terminalPrices, startingPrice),
+    terminalBins: buildTerminalBins(terminalPrices, startingPrice, lowerPercentile, upperPercentile),
     simulations,
     tradingDays: horizon,
     method,
     expectedBlockLength,
-    confidenceLevel: 90,
-    percentileDefinitions: "p05 / p25 / p50 / p75 / p95 from all simulated paths",
+    confidenceLevel: input.confidenceLevel,
+    percentileDefinitions: "outerLow / p25 / median / p75 / outerHigh from all simulated paths",
     observationsUsed: input.historicalReturns.length,
     medianTerminal,
-    lowTerminal: percentileSorted(terminalPrices, 0.05),
-    highTerminal: percentileSorted(terminalPrices, 0.95),
+    lowTerminal: percentileSorted(terminalPrices, lowerPercentile),
+    highTerminal: percentileSorted(terminalPrices, upperPercentile),
     p25Terminal: percentileSorted(terminalPrices, 0.25),
     p75Terminal: percentileSorted(terminalPrices, 0.75),
     medianGain: medianTerminal / startingPrice - 1,
     medianCagr: medianCagr(startingPrice, medianTerminal, horizon, periodsPerYear),
     probabilityAboveTarget,
-    probabilityMargin: 1.96 * Math.sqrt(
+    probabilityMargin: probabilityZScore * Math.sqrt(
       Math.max(0, probabilityAboveTarget * (1 - probabilityAboveTarget)) / simulations,
     ),
     probabilityBelowStart: count((value) => value < startingPrice) / simulations,
@@ -280,6 +287,8 @@ export function runSimulation(rawInput, onProgress = () => {}) {
     ...rawInput,
     horizon: clamp(Math.round(rawInput.horizon), 5, 1260),
     simulations: clamp(Math.round(rawInput.simulations), 1000, 50000),
+    meanReversionSpeed: rawInput.meanReversionSpeed ?? 0.55,
+    confidenceLevel: rawInput.confidenceLevel ?? 90,
   };
   if (
     !input.requestId
@@ -294,6 +303,29 @@ export function runSimulation(rawInput, onProgress = () => {}) {
     || input.periodsPerYear > 366
     || !["realistic", "historical", "custom"].includes(input.modelMode)
   ) throw new Error("Invalid simulation input");
+  if (![80, 90, 95].includes(input.confidenceLevel)) {
+    throw new Error("Confidence level must be 80, 90, or 95");
+  }
+  if (input.historicalReturns.some((value) => !Number.isFinite(value))) {
+    throw new Error("Historical returns must contain only finite numbers");
+  }
+  if (input.returnRegimes !== undefined) {
+    if (!Array.isArray(input.returnRegimes)) {
+      throw new Error("Return regimes must be an array when provided");
+    }
+    if (input.returnRegimes.length !== input.historicalReturns.length) {
+      throw new Error("Return regimes must match the historical returns length");
+    }
+    if (input.returnRegimes.some((regime) => !Number.isFinite(regime))) {
+      throw new Error("Return regimes must contain only finite numeric labels");
+    }
+  }
+  if (
+    input.currentVolatilityRegime !== undefined
+    && !Number.isFinite(input.currentVolatilityRegime)
+  ) {
+    throw new Error("Current volatility regime must be a finite numeric label");
+  }
   if (input.modelMode !== "historical") validateScenarios(input.scenarios);
 
   const random = createSeededRandom(input.seed);
