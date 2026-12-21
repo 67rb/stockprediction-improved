@@ -57,7 +57,15 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000) or the address printed by the dev server. **My Watchlist** starts with AAPL, MSFT, NVDA, AMZN, and TSLA. Select a symbol to explore its chart. Live quotes and news require internet access.
 
-Watchlists use a local Cloudflare D1 database under `.wrangler/state`. You can run `npm run db:setup` again after pulling new migrations. It applies pending migrations locally and preserves existing lists. If watchlists fail to load, run setup from the repository root, restart the server, and check [the watchlist endpoint](http://localhost:3000/api/watchlists) for a JSON response.
+If watchlists fail to load, run setup from the repository root, restart the server, and check [the watchlist endpoint](http://localhost:3000/api/watchlists) for a JSON response.
+
+## Data and local configuration
+
+The local app does not require an application `.env` file or provider API keys. Quote, chart, ticker-search, company-search, and news routes request data from Yahoo Finance. Gold spot quotes use Gold API. Live data requires internet access and may be delayed, incomplete, rate-limited, or unavailable.
+
+Forecast calibration uses the checked-in historical pack for its mapped symbols. For other tickers, the history route requests five years of adjusted daily prices from Yahoo Finance; a forecast can be unavailable when the source returns too few observations. See [model limitations](docs/model-limitations.md) for more about the data and assumptions.
+
+Watchlists are stored in a local Cloudflare D1 database under `.wrangler/state`. The `DB` binding is configured in `wrangler.jsonc`; `npm run db:setup` applies pending migrations to the local database only and preserves existing lists. This repository does not configure a remote D1 database.
 
 ## Try a forecast
 
@@ -91,14 +99,17 @@ The UI defaults to 20,000 deterministic paths and offers a 50,000-path high-accu
 
 The historical bootstrap remains available as `Historical extrapolation — may overstate long-term growth`.
 
-## Local validation
+## Development checks
 
 ```bash
 npm test
+npm run lint
+npm run check --prefix packages/ledger-monte-carlo
+npm run example --prefix packages/ledger-monte-carlo
 ```
 
-Tests cover financial-math conversions, scenario allocation, adaptive stock defaults, P/E reversion, price-only behavior without a P/E, seeded reproducibility, percentiles, positive finite outputs, multi-stock runs, trading-day counts, CAGR, CSV compatibility, and broad AAPL statistical regression ranges.
+`npm test` first builds the production app, then runs the Node.js tests. The test suite covers financial-math conversions, scenario allocation, adaptive stock defaults, P/E reversion, price-only behavior without a P/E, seeded reproducibility, percentiles, positive finite outputs, multi-stock runs, trading-day counts, CAGR, CSV compatibility, and broad AAPL statistical regression ranges. `npm run lint` runs ESLint. The package checks validate the standalone engine and run its example without installing the dashboard dependencies.
 
 ## Important limitation
 
-This is a probabilistic model, not a price target or guarantee. Long-term outcomes are highly sensitive to earnings growth and valuation assumptions. The dashboard uses a market-supplied P/E when the existing quote source provides one; otherwise it displays and permits editing of a manual fallback.
+This is a probabilistic model, not a price target or guarantee. Long-term outcomes are highly sensitive to earnings growth and valuation assumptions. The dashboard uses a market-supplied P/E when the existing quote source provides one; otherwise it displays and permits editing of a manual fallback. Read [the full model limitations](docs/model-limitations.md) before interpreting simulated probabilities or percentiles.
