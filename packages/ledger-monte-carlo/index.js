@@ -131,11 +131,17 @@ export function selectScenarioIndex(randomValue, scenarios) {
 
 function validateScenarios(scenarios) {
   if (!Array.isArray(scenarios) || scenarios.length < 1) throw new Error("Missing scenarios");
-  const probabilityTotal = scenarios.reduce((total, scenario) => total + scenario.probability, 0);
-  if (Math.abs(probabilityTotal - 1) > 0.0001) throw new Error("Scenario probabilities must total 100%");
   for (const scenario of scenarios) {
     if (
-      !scenario.id
+      !scenario
+      || typeof scenario.id !== "string"
+      || !scenario.id.trim()
+      || !Number.isFinite(scenario.probability)
+      || !Number.isFinite(scenario.expectedReturn)
+      || !Number.isFinite(scenario.volatility)
+      || !Number.isFinite(scenario.epsGrowth)
+      || !Number.isFinite(scenario.epsVolatility)
+      || !Number.isFinite(scenario.targetPE)
       || scenario.probability < 0
       || scenario.expectedReturn <= -1
       || scenario.volatility <= 0
@@ -144,6 +150,8 @@ function validateScenarios(scenarios) {
       || scenario.targetPE <= 0
     ) throw new Error("Invalid scenario assumptions");
   }
+  const probabilityTotal = scenarios.reduce((total, scenario) => total + scenario.probability, 0);
+  if (Math.abs(probabilityTotal - 1) > 0.0001) throw new Error("Scenario probabilities must total 100%");
 }
 
 function safeExp(logValue) {
@@ -283,6 +291,11 @@ function summarize({
 }
 
 export function runSimulation(rawInput, onProgress = () => {}) {
+  if (
+    !rawInput
+    || !Number.isFinite(rawInput.horizon)
+    || !Number.isFinite(rawInput.simulations)
+  ) throw new Error("Invalid simulation input");
   const input = {
     ...rawInput,
     horizon: clamp(Math.round(rawInput.horizon), 5, 1260),

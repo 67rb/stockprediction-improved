@@ -93,6 +93,21 @@ test("fixed seed is reproducible and outputs remain finite and positive", () => 
   assert.equal(first.simulations, 2000);
 });
 
+test("simulation rejects non-finite dimensions and scenario assumptions", () => {
+  assert.throws(() => runSimulation(input({ horizon: Number.NaN })), /Invalid simulation input/);
+  assert.throws(() => runSimulation(input({ simulations: Number.POSITIVE_INFINITY })), /Invalid simulation input/);
+  assert.throws(() => runSimulation(input({
+    scenarios: defaultScenarios.map((scenario, index) => (
+      index === 0 ? { ...scenario, expectedReturn: Number.NaN } : scenario
+    )),
+  })), /Invalid scenario assumptions/);
+  assert.throws(() => runSimulation(input({
+    scenarios: defaultScenarios.map((scenario, index) => (
+      index === 0 ? { ...scenario, probability: Number.NaN } : scenario
+    )),
+  })), /Invalid scenario assumptions/);
+});
+
 test("CSV schema remains backward compatible", () => {
   assert.deepEqual(CSV_COLUMNS, [
     "trading_day",
